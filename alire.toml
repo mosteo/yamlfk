@@ -1,0 +1,13 @@
+name = "yamlfk"
+description = "YAML 1.3 experimental implementation"
+version = "0.2.1"
+
+authors = ["Felix Krause", "Alejandro R. Mosteo"]
+maintainers = ["Alejandro R. Mosteo <amosteo@unizar.es>"]
+maintainers-logins = ["mosteo"]
+
+licenses = "MIT"
+website = ""
+tags = ["yaml"]
+
+project-files = ["yaml.gpr"]

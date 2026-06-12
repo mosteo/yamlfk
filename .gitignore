@@ -6,3 +6,6 @@ gnatinspect.db
 *.ali
 *.cswi
 *-loc.xml
+
+/alire/
+/config/

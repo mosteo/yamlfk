@@ -1,3 +1,14 @@
+# Work preface
+
+Note: original project is at https://github.com/yaml/AdaYaml and discontinued.
+
+Until a mature alternative YAML implementation becomes available, this fork is
+intended as a minimal maintenance fork for LML and indirectly Alire. No active
+development is to be expected.
+
+To avoid confusions with the original project, this fork is renamed to `yamlfk`
+and augmented with Alire metadata.
+
 # AdaYaml - YAML 1.3 implementation in Ada
 
 This is an implementation of the upcoming YAML 1.3 standard. This library is
