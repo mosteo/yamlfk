@@ -84,8 +84,7 @@ package body Yaml.Presenter is
       subtype Chosen_Scalar_Style_Type is Scalar_Style_Type range
         Plain .. Folded;
 
-      function Possibly_Block_Scalar_Style (Features : Analysis.Scalar_Features;
-                                            In_Flow : Boolean)
+      function Possibly_Block_Scalar_Style (Features : Analysis.Scalar_Features)
                                             return Chosen_Scalar_Style_Type is
         (if Features.Single_Line_Length + P.Levels.Top.Indentation +
            (if Features.Unquoted_Single_Line then 2 else 4) <= P.Cur_Max_Column
@@ -116,14 +115,14 @@ package body Yaml.Presenter is
                when Analysis.Double => Double_Quoted,
                when Analysis.Only_In_Flow =>
                   Scalar_Style_Type'Max
-              (Possibly_Block_Scalar_Style (Features, In_Flow),
+              (Possibly_Block_Scalar_Style (Features),
                (if In_Flow then Single_Quoted else Plain)),
                when Analysis.Single =>
                   Scalar_Style_Type'Max
-              (Possibly_Block_Scalar_Style (Features, In_Flow),
+              (Possibly_Block_Scalar_Style (Features),
                (Single_Quoted)),
                when Analysis.None =>
-                  Possibly_Block_Scalar_Style (Features, In_Flow)));
+                  Possibly_Block_Scalar_Style (Features)));
 
       procedure Write (S : String) with
         Pre => (for all C of S => C /= Character'Val (10)) is
@@ -499,7 +498,6 @@ package body Yaml.Presenter is
       procedure Render_Scalar (In_Flow : Boolean;
                                Features : Analysis.Scalar_Features)
         with Pre => E.Kind = Scalar is
-         use type Scalar_Style_Type;
       begin
          if P.Flow_Style = Canonical then
             if E.Scalar_Style in Literal | Folded then

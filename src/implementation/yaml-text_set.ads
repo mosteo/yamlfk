@@ -16,8 +16,13 @@ package Yaml.Text_Set is
       Value : Value_Type;
    end record;
 
+   type Holder_Access is access all Holder;
+   --  Named (library-level) access type for the table slots. Returning this
+   --  instead of an anonymous `access Holder` keeps accessibility static, so
+   --  the element 'Access below needs no run-time accessibility check.
+
    function Get (Object : in out Reference; S : Standard.String;
-                 Create : Boolean) return not null access Holder;
+                 Create : Boolean) return not null Holder_Access;
    function Set (Object : in out Reference; S : Standard.String;
                  Value : Value_Type) return Boolean;
 

@@ -4,6 +4,9 @@
 with Ada.Unchecked_Deallocation;
 
 package body Yaml.Transformation is
+   type Instance_Pointer is access all Instance;
+   --  Named access type for allocations, to avoid anonymous-access warnings.
+
    procedure Adjust (Object : in out Reference) is
    begin
       Increase_Refcount (Object.Data);
@@ -34,7 +37,7 @@ package body Yaml.Transformation is
    end Transform;
 
    function Transform (Original : Stream_Impl.Reference) return Reference is
-      Ptr : constant not null access Instance :=
+      Ptr : constant not null Instance_Pointer :=
         new Instance'(Refcount_Base with Original => Original,
                       Transformators => <>);
    begin

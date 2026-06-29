@@ -5,7 +5,6 @@ with Yaml.Dom.Node;
 
 package body Yaml.Dom.Sequence_Data is
    use type Count_Type;
-   use type Ada.Containers.Hash_Type;
 
    type Iterator is new Iterators.Forward_Iterator with record
       Container : not null access constant Instance;

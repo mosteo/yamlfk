@@ -10,8 +10,6 @@ with Yaml.Dom.Mapping_Data;
 with Yaml.Dom.Node_Memory;
 
 package body Yaml.Dom is
-   use type Text.Reference;
-   use type Count_Type;
    use type Node.Instance;
 
    function For_Document (Document : not null access Document_Instance)
@@ -23,6 +21,9 @@ package body Yaml.Dom is
      Convention => Ada, Link_Name => "AdaYaml__Mapping_Data__For_Document";
 
    type Nullable_Node_Pointer is access all Node.Instance;
+
+   type Document_Instance_Pointer is access all Document_Instance;
+   --  Named access type for allocations, to avoid anonymous-access warnings.
 
    procedure Free is new Ada.Unchecked_Deallocation
      (Node.Instance, Nullable_Node_Pointer);
@@ -123,11 +124,12 @@ package body Yaml.Dom is
       function Convert is new Ada.Unchecked_Conversion
         (System.Storage_Elements.Integer_Address, Node_Pointer);
       Dummy : constant Node_Pointer := Convert (1);
+      Data  : constant Document_Instance_Pointer :=
+        new Document_Instance'(Ada.Finalization.Limited_Controlled with
+           Pool => Pool, Root => Dummy, Refcount => 1);
    begin
       return Ret : constant Document_Reference :=
-        (Ada.Finalization.Controlled with Data =>
-            new Document_Instance'(Ada.Finalization.Limited_Controlled with
-               Pool => Pool, Root => Dummy, Refcount => 1)) do
+        (Ada.Finalization.Controlled with Data => Data) do
          case Root_Kind is
          when Scalar =>
             Ret.Data.Root := New_Scalar (Yaml.Tags.Question_Mark);

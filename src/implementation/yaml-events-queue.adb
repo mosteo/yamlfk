@@ -2,6 +2,10 @@
 --  released under the terms of the MIT license, see the file "copying.txt"
 
 package body Yaml.Events.Queue is
+   type Stream_Instance_Pointer is access all Stream_Instance;
+   --  Named access type for allocations, to avoid anonymous-access warnings.
+   --  (Instance allocations reuse Instance_Pointer from the private part.)
+
    procedure Adjust (Object : in out Reference) is
    begin
       Increase_Refcount (Object.Data);
@@ -66,14 +70,14 @@ package body Yaml.Events.Queue is
      ((Data => Object.Data));
 
    function New_Queue return Reference is
-      Ptr : constant not null access Instance := new Instance;
+      Ptr : constant not null Instance_Pointer := new Instance;
    begin
       return Reference'(Ada.Finalization.Controlled with Data => Ptr);
    end New_Queue;
 
    package body Iteration is
       function As_Stream (Object : Reference) return Stream_Reference is
-         Ptr : constant not null access Stream_Instance :=
+         Ptr : constant not null Stream_Instance_Pointer :=
            new Stream_Instance'(Refcount_Base with Buffer => Object,
                                 Offset => 0);
       begin

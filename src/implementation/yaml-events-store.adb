@@ -2,8 +2,12 @@
 --  released under the terms of the MIT license, see the file "copying.txt"
 
 package body Yaml.Events.Store is
+   type Instance_Pointer is access all Instance;
+   type Stream_Instance_Pointer is access all Stream_Instance;
+   --  Named access types for allocations, to avoid anonymous-access warnings.
+
    function New_Store return Reference is
-      Ptr : constant not null access Instance := new Instance;
+      Ptr : constant not null Instance_Pointer := new Instance;
    begin
       return (Ada.Finalization.Controlled with Data => Ptr);
    end New_Store;
@@ -114,7 +118,7 @@ package body Yaml.Events.Store is
       function Retrieve (Object : Reference;
                          Position : Anchored_Position)
                          return Stream_Reference is
-         Ptr : constant not null access Stream_Instance :=
+         Ptr : constant not null Stream_Instance_Pointer :=
            new Stream_Instance'(Refcount_Base with Object => Object,
                                 Depth => 0, Current => Positive (Position));
       begin

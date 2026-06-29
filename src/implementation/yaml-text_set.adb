@@ -21,10 +21,10 @@ package body Yaml.Text_Set is
    function Raw_Set (Object : in out Reference;
                      Hash : Ada.Containers.Hash_Type;
                      S : Standard.String)
-                     return not null access Holder is
+                     return not null Holder_Access is
       Pos : Natural :=
         Natural (Hash mod Ada.Containers.Hash_Type (Object.Elements'Length));
-      Cur : not null access Holder := Object.Elements (Pos)'Access;
+      Cur : not null Holder_Access := Object.Elements (Pos)'Access;
    begin
       while Cur.Hash /= 0 and then
         (Cur.Hash /= Hash or else Cur.Key.Value /= S) loop
@@ -59,12 +59,12 @@ package body Yaml.Text_Set is
    end Grow_If_Needed;
 
    function Get (Object : in out Reference; S : Standard.String;
-                 Create : Boolean) return not null access Holder is
+                 Create : Boolean) return not null Holder_Access is
       Hash : constant Ada.Containers.Hash_Type := Non_Zero_Hash (S);
    begin
       <<Start>>
       declare
-         Cur : constant not null access Holder := Raw_Set (Object, Hash, S);
+         Cur : constant not null Holder_Access := Raw_Set (Object, Hash, S);
       begin
          if Cur.Hash = 0 then
             if Grow_If_Needed (Object) then
@@ -86,7 +86,7 @@ package body Yaml.Text_Set is
    begin
       if Grow_If_Needed (Object) then null; end if;
       declare
-         Cur : constant not null access Holder := Raw_Set (Object, Hash, S);
+         Cur : constant not null Holder_Access := Raw_Set (Object, Hash, S);
       begin
          if Cur.Hash = 0 then
             Object.Count := Object.Count + 1;

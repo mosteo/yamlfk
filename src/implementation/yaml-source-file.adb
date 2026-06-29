@@ -3,6 +3,12 @@
 
 package body Yaml.Source.File is
 
+   type Instance_Access is access all Instance;
+   --  A library-level named access type for the allocation below. Using it
+   --  (instead of an anonymous access) lets the conversion to the class-wide
+   --  Pointer pass the accessibility check and avoids the anonymous-access
+   --  finalization warnings.
+
    overriding procedure Read_Data (S : in out Instance; Buffer : out String;
                                    Length : out Natural) is
       use type Ada.Directories.File_Size;
@@ -22,7 +28,7 @@ package body Yaml.Source.File is
    end Finalize;
 
    function As_Source (File_Path : String) return Pointer is
-      Ret : constant access Instance :=
+      Ret : constant Instance_Access :=
         new Instance'(Source.Instance with Input_At => 0,
                          Input_Length => Ada.Directories.Size (File_Path),
                          others => <>);
