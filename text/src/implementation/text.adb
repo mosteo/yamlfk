@@ -18,7 +18,9 @@ package body Text is
    end Header_Of;
 
    function Value (Object : Reference) return Accessor is
-     (Accessor'(Data => Object.Data, Hold => Object));
+   begin
+      return Accessor'(Data => Object.Data, Hold => Object);
+   end Value;
 
    function Length (Object : Reference) return Natural is
      (Object.Data'Length);

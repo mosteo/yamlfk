@@ -48,9 +48,22 @@ package Text is
 
    --  this type is used to forbid the user to copy the pointer to UTF_8_String
    --  into a variable of a named access type. thus, we can be sure that no
-   --  pointer to the String outlives the smart pointers.
+   --  pointer to the String outlives the smart pointers. (the Data
+   --  discriminant being of an anonymous access type is what enforces this;
+   --  it does not depend on the type being limited.)
+   --
+   --  GNAT 10.3 workaround: this type used to be "limited private", which
+   --  forces Value below to build its result in place. In this package's
+   --  real build context (compiled through a project file, with its
+   --  -gnatA/-gnatec/-gnatem switches) that triggers a GNAT front-end crash
+   --  ("Storage_Error stack overflow") while expanding the build-in-place
+   --  return of a discriminated record with a controlled component. Dropping
+   --  "limited" makes Value return by copy instead, which sidesteps the
+   --  crash. This remains safe: Hold is still a controlled component, so
+   --  Ada's normal Adjust/Finalize keep the refcount correct across the
+   --  copy, with no leaks or dangling references.
    type Accessor (Data : not null access constant UTF_8_String) is
-     limited private with Implicit_Dereference => Data;
+     private with Implicit_Dereference => Data;
 
    --  this is a smart pointer. use Value to access its value.
    type Reference is tagged private with Constant_Indexing => Element;
@@ -209,10 +222,11 @@ private
            Last_Start_Index .. End_Index => Character'Val (0),
            End_Index + 1 => Character'Val (0)));
 
-   type Accessor (Data : not null access constant UTF_8_String) is limited
+   type Accessor (Data : not null access constant UTF_8_String) is
       record
          --  holds a copy of the smart pointer, so the string cannot be freed
-         --  while the accessor lives.
+         --  while the accessor lives. (not "limited": see the GNAT 10.3
+         --  workaround note on the partial view above.)
          Hold : Reference;
       end record;
 

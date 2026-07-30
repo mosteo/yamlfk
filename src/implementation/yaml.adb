@@ -15,23 +15,35 @@ package body Yaml is
 
    function To_String (E : Event) return String is
       function Prop_String (A : Properties) return String is
-        ((if A.Anchor = Text.Empty then "" else " &" & A.Anchor.Value) &
-         (if A.Tag = Text.Empty then "" else " <" & A.Tag.Value & '>'));
+      begin
+         if A.Anchor = Text.Empty and then A.Tag = Text.Empty then
+            return "";
+         elsif A.Anchor = Text.Empty then
+            return " <" & A.Tag & '>';
+         elsif A.Tag = Text.Empty then
+            return " &" & A.Anchor;
+         else
+            return " &" & A.Anchor & " <" & A.Tag & '>';
+         end if;
+      end Prop_String;
 
       function Scalar_Indicator (S : Scalar_Style_Type) return String is
-        ((case S is
-             when Plain | Any => " :",
-             when Single_Quoted => " '",
-             when Double_Quoted => " """,
-             when Literal => " |",
-             when Folded => " >"));
+      begin
+         case S is
+            when Plain | Any => return " :";
+            when Single_Quoted => return " '";
+            when Double_Quoted => return " """;
+            when Literal => return " |";
+            when Folded => return " >";
+         end case;
+      end Scalar_Indicator;
 
       function Escaped (C : Text.Reference) return String is
          Ret : String (1 .. C.Length * 2);
          Pos : Positive := 1;
       begin
-         for I in C.Value.Data'Range loop
-            case C.Value.Data (I) is
+         for I in 1 .. C.Length loop
+            case C.Element (I) is
                when Character'Val (7) =>
                   Ret (Pos .. Pos + 1) := "\a";
                   Pos := Pos + 2;
@@ -51,7 +63,7 @@ package body Yaml is
                   Ret (Pos .. Pos + 1) := "\\";
                   Pos := Pos + 2;
                when others =>
-                  Ret (Pos) := C.Value.Data (I);
+                  Ret (Pos) := C.Element (I);
                   Pos := Pos + 1;
             end case;
          end loop;
@@ -77,7 +89,7 @@ package body Yaml is
             return "=VAL" & Prop_String (E.Scalar_Properties) &
               Scalar_Indicator (E.Scalar_Style) & Escaped (E.Content);
          when Alias =>
-            return "=ALI *" & E.Target.Value;
+            return "=ALI *" & E.Target;
          when Annotation_Start =>
             return "+ANN" & Prop_String (E.Annotation_Properties) & " @" &
               E.Name;
